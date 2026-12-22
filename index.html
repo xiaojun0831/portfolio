@@ -4,19 +4,17 @@
   <meta charset="UTF-8">
   <title>My Data Science Portfolio</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- Use Proxima Nova via Google Fonts for reliable loading, fallback to system sans -->
+  <!-- Karla for the front, Palatino (system font) for the back, Shadows Into Light for the 'hover!' note -->
   <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Shadows Into Light (handwriting for 'hover!'), Proxima Nova via Google Fonts alternative (Montserrat as closest, or include Proxima Nova via webfont) -->
-  <!-- For most users, Montserrat is visually closest open source alternative; for real Proxima Nova web, self-host or paid license needed -->
   <link href="https://fonts.googleapis.com/css?family=Shadows+Into+Light&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Karla:wght@400;600&display=swap" rel="stylesheet">
   <style>
     html, body {
       height: 100%;
     }
     body {
-      font-family: 'Montserrat', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-family: 'Karla', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       background: #f7f7fa;
       color: #222;
       margin: 0;
@@ -53,6 +51,7 @@
     .flip-face.back {
       transform: rotateY(180deg);
       z-index: 1;
+      font-family: Palatino, 'Palatino Linotype', 'Palatino LT STD', 'Book Antiqua', 'TeX Gyre Pagella', Georgia, serif;
     }
     .container, .hobbies-container {
       max-width: 620px;
@@ -101,7 +100,7 @@
       box-shadow: 0 2px 8px #5875ad22;
       margin: 0 10px 10px 0;
       cursor: pointer;
-      font-family: 'Montserrat', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-family: 'Karla', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
     .portfolio-link:hover, .linkedin-link:hover {
       background: #14436b;
@@ -119,32 +118,27 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      height: 70px;
+      height: 84px;
       pointer-events: none;
       z-index: 10;
       position: relative;
       max-width: 620px;
     }
-    /* ARROW/CALLOUT positioning: responsive to button position */
+    /* Sits just left of the button, with the arrow tip pointing at the ring */
     .hover-arrow-callout {
       position: absolute;
-      /* Responsive offsets to align "arrowhead" beside the left edge of the button */
-      left: calc(50% - 115px); /* calculated: half parent width minus ~btn+ring/2 + arrow width */
-      bottom: 7px;
+      right: calc(50% + 46px);
+      bottom: 16px;
       display: flex;
       flex-direction: column;
-      align-items: flex-end;
+      align-items: center;
       pointer-events: none;
       z-index: 40;
-      width: 110px;
-      height: 66px;
-      /* Arrow tip at (105,52) aligns with the button's left edge */
-      /* This is more robust than a "right" offset, avoids squish/misalignment on screens */
-      /* On mobile, this is overridden below */
+      width: 84px;
+      transition: opacity 0.25s;
     }
     .hover-arrow-handwrite {
-      margin-bottom: 0px;
-      margin-right: 4px;
+      margin: 0 12px -4px 0;
       font-family: 'Shadows Into Light', cursive, sans-serif;
       font-size: 1.4rem;
       color: #7f57ec;
@@ -156,8 +150,8 @@
       text-shadow: 0 2px 10px #e5dbf688;
     }
     .hover-arrow-svg {
-      width: 105px;
-      height: 56px;
+      width: 84px;
+      height: 43px;
       display: block;
       /* Arrow color matches progress-ring__circle */
       stroke: #7f57ec;
@@ -169,57 +163,77 @@
 
     .flip-image-btn-holder {
       position: relative;
-      width: 66px;
-      height: 66px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 84px;
+      height: 84px;
+      flex: none;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 8px 24px rgba(61,83,141,0.20), 0 1px 3px rgba(61,83,141,0.14);
+      transition: box-shadow 0.25s;
       pointer-events: auto;
     }
-    .flip-image-btn {
+    .flip-image-btn-holder:hover {
+      box-shadow: 0 12px 30px rgba(127,87,236,0.32), 0 1px 3px rgba(61,83,141,0.14);
+    }
+    .flip-image-btn, .flip-image-btn-back {
       all: unset;
       cursor: pointer;
-      width: 54px;
-      height: 54px;
+      position: absolute;
+      inset: 8px;
       border-radius: 50%;
-      box-shadow: 0 2px 12px #a78ee522;
-      background: url('https://raw.githubusercontent.com/xiaojun0831/portfolio/main/media/mmexport1718152243704.jpg') center center/48px 48px no-repeat;
+      background: url('https://raw.githubusercontent.com/xiaojun0831/portfolio/main/media/mmexport1718152243704.jpg') center center/cover no-repeat;
+      z-index: 2;
+    }
+    .flip-image-btn:focus-visible, .flip-image-btn-back:focus-visible {
+      outline: 3px solid #7f57ec;
+      outline-offset: 10px;
+    }
+    .flip-image-btn[disabled], .flip-image-btn-back[disabled] {
+      cursor: default;
+    }
+    .flip-badge {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 28px;
+      height: 28px;
+      box-sizing: border-box;
+      border: 3px solid #fff;
+      border-radius: 50%;
+      background: #7f57ec;
       display: flex;
       align-items: center;
       justify-content: center;
-      position: absolute;
-      top: 6px;
-      left: 6px;
-      z-index: 2;
-      color: #6c49ac;
-      font-size: 1.1rem;
-      transition: background 0.2s, box-shadow 0.2s;
+      z-index: 4;
+      pointer-events: none;
     }
-    .flip-image-btn[disabled] {
-      opacity: 0.7;
-      cursor: default;
+    .flip-badge svg {
+      width: 14px;
+      height: 14px;
+      fill: none;
+      stroke: #fff;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
     .progress-ring {
       position: absolute;
-      width: 66px;
-      height: 66px;
-      left: 0;
-      top: 0;
+      inset: 0;
+      width: 84px;
+      height: 84px;
+      transform: rotate(-90deg); /* fill from the top */
       z-index: 3;
       pointer-events: none;
-      touch-action: none;
     }
     .progress-ring__circle {
       stroke: #7f57ec;
-      stroke-width: 4.4;
+      stroke-width: 4;
       fill: none;
       stroke-linecap: round;
-      transition: stroke-dashoffset 0.11s;
-      filter: drop-shadow(0 0 5px #d5cafd6c);
     }
     .progress-ring__bg {
       stroke: #efeafd;
-      stroke-width: 4.4;
+      stroke-width: 4;
       fill: none;
     }
 
@@ -239,30 +253,6 @@
     .vibrate-moderate {
       animation: vibrate-interface 0.09s linear infinite;
     }
-    .flip-image-btn-back {
-      all: unset;
-      cursor: pointer;
-      width: 54px;
-      height: 54px;
-      border-radius: 50%;
-      box-shadow: 0 2px 12px #a292d822;
-      background: url('https://raw.githubusercontent.com/xiaojun0831/portfolio/main/media/mmexport1718152243704.jpg') center center/48px 48px no-repeat;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: absolute;
-      top: 6px;
-      left: 6px;
-      z-index: 2;
-      color: #7138a6;
-      font-size: 1.1rem;
-      transition: background 0.2s, box-shadow 0.2s;
-    }
-    .flip-image-btn-back[disabled] {
-      opacity: 0.5;
-      cursor: default;
-    }
-
     footer {
       margin-top: 35px;
       font-size: .99rem;
@@ -310,24 +300,7 @@
         padding: 22px 5vw 18px 5vw;
       }
       .flip-perspective { margin: 32px auto; }
-      .flip-btn-outer { margin-top: 18px; }
-      .flip-image-btn-holder { width: 52vw; max-width: 70px; }
-      .hover-arrow-callout {
-        left: 1vw !important;
-        right: unset !important;
-        width: 38px !important;
-        height: 36px !important;
-        min-width: 24px;
-      }
-      .hover-arrow-handwrite {
-        font-size: 1.01rem;
-        margin-bottom: 0;
-        margin-right: 3px;
-      }
-      .hover-arrow-svg {
-        width: 31px;
-        height: 24px;
-      }
+      .flip-btn-outer { margin-top: 28px; }
     }
   </style>
 </head>
@@ -350,16 +323,16 @@
     </div>
     <div class="flip-image-btn-holder" id="flipBtnHolder" style="pointer-events:auto;">
       <!-- Progress Ring SVG -->
-      <svg class="progress-ring" width="66" height="66">
+      <svg class="progress-ring" viewBox="0 0 84 84" aria-hidden="true">
         <circle
           class="progress-ring__bg"
-          cx="33" cy="33" r="28"
+          cx="42" cy="42" r="38"
         />
         <circle
           class="progress-ring__circle"
-          cx="33" cy="33" r="28"
-          stroke-dasharray="176"
-          stroke-dashoffset="176"
+          cx="42" cy="42" r="38"
+          stroke-dasharray="239"
+          stroke-dashoffset="239"
         />
       </svg>
       <button
@@ -381,6 +354,9 @@
         tabindex="0"
         style="display: none;"
       ></button>
+      <span class="flip-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 9h15l-4-4M20 15H5l4 4"/></svg>
+      </span>
     </div>
   </div>
   <div class="flip-perspective">
@@ -396,7 +372,7 @@
           />
           <h1>My Data Science Portfolio</h1>
           <div class="desc">
-            Welcome! Explore my analysis—click the links below to view my featured data science report and connect on LinkedIn.
+            Welcome! I want to capture the feeling that I had the moment when I started writing my Data Structures and Algorithms Exam while also thinking about finance and stats &ndash; how many hats can I wear?
           </div>
           <div class="btn-group">
             <a 
@@ -418,7 +394,7 @@
             <div id="spotify-status">Loading…</div>
           </div>
           <footer>
-            &copy; 2025 Xiaojun Huang. &ndash; Built with Node.js
+            &copy; 2025-2026 Xiaojun Huang.
           </footer>
         </div>
       </div>
@@ -451,7 +427,7 @@
     const ringBg = flipBtnHolder.querySelector('.progress-ring__bg');
     const hoverArrowCallout = document.getElementById('hoverArrowCallout');
     const PROGRESS_DURATION = 850; // ms
-    const RADIUS = 28;
+    const RADIUS = 38;
     const RING_CIRC = 2 * Math.PI * RADIUS;
 
     // Set initial SVG dasharray/dashoffset
