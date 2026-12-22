@@ -1,74 +1,59 @@
-const spotify = {
-  card: document.getElementById("spotify-card"),
-  art: document.getElementById("spotify-art"),
-  label: document.getElementById("spotify-label"),
-  title: document.getElementById("spotify-title"),
-  artist: document.getElementById("spotify-artist"),
-  fill: document.getElementById("spotify-fill"),
-  elapsed: document.getElementById("spotify-elapsed"),
-  duration: document.getElementById("spotify-duration"),
+// The Spotify card's logic is in spotify.c, compiled to spotify.wasm.
+// WebAssembly can't reach the page or the network, so this file does that for it.
+const ids = ["card", "art", "label", "title", "artist", "fill", "elapsed", "duration"];
+const els = ids.map((id) => document.getElementById("spotify-" + id)); // same order as spotify.c
+const [card, art, , title, , fill] = els;
+
+let c; // the functions exported by spotify.c
+
+// A C string is a memory address: read bytes until the \0
+function str(ptr) {
+  const bytes = new Uint8Array(c.memory.buffer, ptr);
+  return new TextDecoder().decode(bytes.subarray(0, bytes.indexOf(0)));
+}
+
+const env = {
+  set_text: (el, text) => { els[el].textContent = str(text); },
+  set_class: (el, name) => { els[el].className = str(name); },
+  set_link: (url) => {
+    if (str(url)) card.href = str(url);
+    else card.removeAttribute("href");
+  },
+  set_art: (url) => {
+    art.style.backgroundImage = str(url) ? `url("${str(url)}")` : "none";
+  },
+  set_progress: (fraction) => { fill.style.transform = `scaleX(${fraction})`; },
+  flicker: () => {
+    title.classList.remove("is-new");
+    void title.offsetWidth; // restarts the animation
+    title.classList.add("is-new");
+  },
 };
-
-let track = null; // the song on the card, with the time it was fetched
-
-function formatTime(ms) {
-  const s = Math.floor(ms / 1000);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-}
-
-function showMessage(label, message) {
-  track = null;
-  spotify.card.className = "spotify-card is-empty";
-  spotify.card.removeAttribute("href");
-  spotify.label.textContent = label;
-  spotify.title.textContent = message;
-  spotify.artist.textContent = "";
-}
-
-function showTrack(data) {
-  const isNewSong = !track || track.title !== data.title;
-  track = { ...data, fetchedAt: Date.now() };
-  spotify.card.className = "spotify-card" + (data.playing ? " is-playing" : "");
-  if (data.url) spotify.card.href = data.url;
-  else spotify.card.removeAttribute("href");
-
-  spotify.label.textContent = data.playing ? "Now playing" : "Paused";
-  spotify.title.textContent = data.title;
-  if (isNewSong) {
-    // Restart the neon flicker
-    spotify.title.classList.remove("is-new");
-    void spotify.title.offsetWidth;
-    spotify.title.classList.add("is-new");
-  }
-  spotify.artist.textContent = data.artist;
-  spotify.duration.textContent = formatTime(data.durationMs);
-
-  const art = data.albumArt ? `url("${data.albumArt}")` : "none";
-  spotify.art.style.backgroundImage = art;
-  updateProgress();
-}
-
-function updateProgress() {
-  if (!track) return;
-  const moved = track.playing ? Date.now() - track.fetchedAt : 0;
-  const now = Math.min(track.progressMs + moved, track.durationMs);
-  spotify.elapsed.textContent = formatTime(now);
-  spotify.fill.style.transform = `scaleX(${now / track.durationMs})`;
-}
 
 async function loadSpotify() {
   try {
     const res = await fetch("/api/spotify");
     if (!res.ok) throw new Error(`Spotify API returned ${res.status}`);
-    const data = await res.json();
-
-    if (data.title) showTrack(data);
-    else showMessage("Spotify", "Not playing anything right now");
+    const json = new TextEncoder().encode((await res.text()) + "\0");
+    if (json.length > c.input_size()) throw new Error("Response too big");
+    new Uint8Array(c.memory.buffer).set(json, c.input_buffer());
+    c.update(Date.now());
   } catch (err) {
-    showMessage("Spotify", "Spotify unavailable");
+    c.show_error();
   }
 }
 
-loadSpotify();
-setInterval(loadSpotify, 30000);
-setInterval(updateProgress, 1000);
+async function start() {
+  try {
+    const wasm = await (await fetch("/spotify.wasm")).arrayBuffer();
+    c = (await WebAssembly.instantiate(wasm, { env })).instance.exports;
+  } catch (err) {
+    title.textContent = "Spotify unavailable";
+    return;
+  }
+  loadSpotify();
+  setInterval(loadSpotify, 30000);
+  setInterval(() => c.tick(Date.now()), 1000);
+}
+
+start();
