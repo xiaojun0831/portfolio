@@ -1,4 +1,4 @@
-// The Spotify card's logic is in spotify.c, compiled to spotify.wasm.
+// The Spotify card's logic is in wasm/spotify.c, compiled to wasm/spotify.wasm.
 // WebAssembly can't reach the page or the network, so this file does that for it.
 const ids = ["card", "art", "label", "title", "artist", "fill", "elapsed", "duration"];
 const els = ids.map((id) => document.getElementById("spotify-" + id)); // same order as spotify.c
@@ -45,7 +45,7 @@ async function loadSpotify() {
 
 async function start() {
   try {
-    const wasm = await (await fetch("/spotify.wasm")).arrayBuffer();
+    const wasm = await (await fetch("/wasm/spotify.wasm")).arrayBuffer();
     c = (await WebAssembly.instantiate(wasm, { env })).instance.exports;
   } catch (err) {
     title.textContent = "Spotify unavailable";

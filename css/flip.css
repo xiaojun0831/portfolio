@@ -1,0 +1,180 @@
+/* The flipping card and its round photo button */
+
+.flip-perspective {
+  perspective: 1200px;
+  position: relative;
+  max-width: 620px;
+  margin: 64px auto;
+}
+.flip-card {
+  width: 100%;
+  position: relative;
+  transition: transform 0.82s cubic-bezier(.76,.05,.25,.99);
+  transform-style: preserve-3d;
+  min-height: 100%;
+}
+.flip-card.flipped {
+  transform: rotateY(180deg);
+}
+.flip-face {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  left: 0; top: 0;
+  backface-visibility: hidden;
+}
+.flip-face.front {
+  z-index: 2;
+}
+.flip-face.back {
+  transform: rotateY(180deg);
+  z-index: 1;
+  font-family: Palatino, 'Palatino Linotype', 'Palatino LT STD', 'Book Antiqua', 'TeX Gyre Pagella', Georgia, serif;
+}
+
+/* --- FLIP-BTN with PROGRESS RING STYLING --- */
+.flip-btn-outer {
+  margin: 36px auto 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 84px;
+  pointer-events: none;
+  z-index: 10;
+  position: relative;
+  max-width: 620px;
+}
+/* Sits just left of the button, with the arrow tip pointing at the ring */
+.hover-arrow-callout {
+  position: absolute;
+  right: calc(50% + 46px);
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  z-index: 40;
+  width: 84px;
+  transition: opacity 0.25s;
+}
+.hover-arrow-handwrite {
+  margin: 0 12px -4px 0;
+  font-family: 'Shadows Into Light', cursive, sans-serif;
+  font-size: 1.4rem;
+  color: #7f57ec;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+  transform: rotate(-12deg);
+  text-shadow: 0 2px 10px #e5dbf688;
+}
+.hover-arrow-svg {
+  width: 84px;
+  height: 43px;
+  display: block;
+  /* Arrow color matches progress-ring__circle */
+  stroke: #7f57ec;
+  stroke-width: 3;
+  fill: none;
+  margin-right: 0px;
+  filter: drop-shadow(0px 2px 4px #e5dbf6b0);
+}
+
+.flip-image-btn-holder {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  flex: none;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(61,83,141,0.20), 0 1px 3px rgba(61,83,141,0.14);
+  transition: box-shadow 0.25s;
+  pointer-events: auto;
+}
+.flip-image-btn-holder:hover {
+  box-shadow: 0 12px 30px rgba(127,87,236,0.32), 0 1px 3px rgba(61,83,141,0.14);
+}
+.flip-image-btn, .flip-image-btn-back {
+  all: unset;
+  cursor: pointer;
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: url('https://raw.githubusercontent.com/xiaojun0831/portfolio/main/media/mmexport1718152243704.jpg') center center/cover no-repeat;
+  z-index: 2;
+}
+.flip-image-btn:focus-visible, .flip-image-btn-back:focus-visible {
+  outline: 3px solid #7f57ec;
+  outline-offset: 10px;
+}
+.flip-image-btn[disabled], .flip-image-btn-back[disabled] {
+  cursor: default;
+}
+.flip-badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 28px;
+  height: 28px;
+  box-sizing: border-box;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #7f57ec;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+  pointer-events: none;
+}
+.flip-badge svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.progress-ring {
+  position: absolute;
+  inset: 0;
+  width: 84px;
+  height: 84px;
+  transform: rotate(-90deg); /* fill from the top */
+  z-index: 3;
+  pointer-events: none;
+}
+.progress-ring__circle {
+  stroke: #7f57ec;
+  stroke-width: 4;
+  fill: none;
+  stroke-linecap: round;
+}
+.progress-ring__bg {
+  stroke: #efeafd;
+  stroke-width: 4;
+  fill: none;
+}
+
+@keyframes vibrate-interface {
+  0% { transform: translate(0px,0px) rotate(0deg);}
+  10% { transform: translate(-1px,1px) rotate(-1deg);}
+  20% { transform: translate(-2px,0px) rotate(1deg);}
+  30% { transform: translate(1px,-1px) rotate(0deg);}
+  40% { transform: translate(3px,1px) rotate(1deg);}
+  50% { transform: translate(-1px,2px) rotate(-1deg);}
+  60% { transform: translate(-3px,1px) rotate(0deg);}
+  70% { transform: translate(2px,1px) rotate(-1deg);}
+  80% { transform: translate(-1px,-1px) rotate(1deg);}
+  90% { transform: translate(2px,2px) rotate(0deg);}
+  100% { transform: translate(0px,0px) rotate(0deg);}
+}
+.vibrate-moderate {
+  animation: vibrate-interface 0.09s linear infinite;
+}
+
+@media (max-width: 650px) {
+  .flip-perspective { margin: 32px auto; }
+  .flip-btn-outer { margin-top: 28px; }
+}
